@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Builder - Votre PC Parfait</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            flex: 1;
+            max-width: 350px;
+            padding: 30px;
+            border: 3px solid transparent;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .mode-btn:hover::before {
+            left: 100%;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        .mode-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .mode-btn h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .budget-section {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .budget-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .budget-input-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .budget-input {
+            font-size: 2.5rem;
+            padding: 20px 30px;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            width: 300px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .budget-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transform: scale(1.05);
+        }
+
+        .currency {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .budget-slider {
+            width: 80%;
+            margin: 0 auto 20px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            border: 3px solid #667eea;
+        }
+
+        .budget-presets {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 12px 25px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .generate-btn {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 25px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: none;
+            margin-top: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-header h2 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .total-price {
+            font-size: 2rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .component-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .component-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .component-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .component-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .component-card .product-name {
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+            min-height: 40px;
+        }
+
+        .component-card .specs {
+            color: #999;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .component-card .price {
+            font-size: 1.5rem;
+            color: #28a745;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .amazon-link {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff9900, #ff7700);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .amazon-link:hover {
+            background: linear-gradient(135deg, #ff7700, #ff5500);
+            transform: scale(1.05);
+        }
+
+        .amazon-ref {
+            display: block;
+            margin-top: 10px;
+            padding: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            color: #666;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .export-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .main-card {
+                padding: 30px 20px;
+            }
+
+            .mode-selector {
+                flex-direction: column;
+            }
+
+            .budget-input {
+                font-size: 1.8rem;
+                width: 200px;
+            }
+
+            .components-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ Setup Builder</h1>
+            <p>Trouvez le setup parfait selon votre budget</p>
+        </header>
+
+        <div class="main-card">
+            <!-- Sélection du mode -->
+            <div class="mode-selector">
+                <div class="mode-btn active" data-mode="gaming">
+                    <div class="component-icon">🎮</div>
+                    <h3>Gaming</h3>
+                    <p>Optimisé pour les jeux, streaming et performances maximales</p>
+                </div>
+                <div class="mode-btn" data-mode="office">
+                    <div class="component-icon">💼</div>
+                    <h3>Bureautique</h3>
+                    <p>Idéal pour le travail, navigation et productivité</p>
+                </div>
+            </div>
+
+            <!-- Section budget -->
+            <div class="budget-section">
+                <h2>💰 Définissez votre budget</h2>
+                
+                <div class="budget-input-container">
+                    <input type="number" class="budget-input" id="budgetInput" value="1000" min="300" max="5000">
+                    <span class="currency">€</span>
+                </div>
+
+                <div class="budget-slider">
+                    <input type="range" class="slider" id="budgetSlider" min="300" max="5000" value="1000" step="50">
+                </div>
+
+                <div class="budget-presets">
+                    <button class="preset-btn" data-budget="500">500€ Budget</button>
+                    <button class="preset-btn" data-budget="1000">1000€ Équilibré</button>
+                    <button class="preset-btn" data-budget="1500">1500€ Performance</button>
+                    <button class="preset-btn" data-budget="2500">2500€ Haute Gamme</button>
+                    <button class="preset-btn" data-budget="4000">4000€ Extreme</button>
+                </div>
+            </div>
+
+            <button class="generate-btn" id="generateBtn">
+                ✨ Générer mon setup idéal
+            </button>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="color: #667eea; font-size: 1.2rem; font-weight: bold;">Analyse en cours...</p>
+            </div>
+
+            <!-- Résultats -->
+            <div class="results" id="results">
+                <div class="results-header">
+                    <h2>🎯 Votre Setup Parfait</h2>
+                    <div class="total-price" id="totalPrice">Total : 0€</div>
+                </div>
+
+                <div class="components-grid" id="componentsGrid"></div>
+
+                <div style="text-align: center;">
+                    <button class="export-btn" onclick="exportSetup()">📋 Copier la liste</button>
+                    <button class="export-btn" onclick="printSetup()">🖨️ Imprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'gaming';
+        let currentBudget = 1000;
+
+        // Base de données des composants
+        const components = {
+            gaming: {
+                budget300: {
+                    cpu: { name: 'AMD Ryzen 5 5600G', price: 120, ref: 'B09HHLX319', specs: '6 cœurs, 12 threads, iGPU Vega 7' },
+                    gpu: { name: 'Intégré Vega 7', price: 0, ref: '', specs: 'Graphiques intégrés au processeur' },
+                    ram: { name: 'Corsair Vengeance 8GB DDR4', price: 30, ref: 'B0123YVHFM', specs: '8GB DDR4 3200MHz' },
+                    storage: { name: 'Kingston A400 240GB SSD', price: 25, ref: 'B01N5IB20Q', specs: '240GB SATA SSD, 500MB/s' },
+                    motherboard: { name: 'MSI A520M-A PRO', price: 60, ref: 'B089CZSQB4', specs: 'Micro-ATX, AM4, 2x DDR4' },
+                    psu: { name: 'EVGA 450W 80+ Bronze', price: 40, ref: 'B07JGVJ84X', specs: '450W, 80+ Bronze' },
+                    case: { name: 'Cooler Master Q300L', price: 45, ref: 'B0785GRMPG', specs: 'Micro-ATX, panneau acrylique' },
+                    keyboard: { name: 'Logitech K120', price: 15, ref: 'B003NREDC8', specs: 'Clavier filaire USB, AZERTY' },
+                    mouse: { name: 'Logitech B100', price: 8, ref: 'B003YJFYGG', specs: 'Souris optique 800 DPI' },
+                    mousepad: { name: 'Amazon Basics Tapis', price: 5, ref: 'B06X19FLTC', specs: 'Tapis 21x26cm, base antidérapante' },
+                    monitor: { name: 'AOC 24B2XH 24" Full HD', price: 90, ref: 'B08P3YBTDQ', specs: '24" IPS 1920x1080 75Hz' }
+                },
+                budget500: {
+                    cpu: { name: 'AMD Ryzen 5 5600', price: 140, ref: 'B09VCHR1VH', specs: '6 cœurs, 12 threads, 3.5-4.4GHz' },
+                    gpu: { name: 'AMD Radeon RX 6600', price: 200, ref: 'B09HHLX319', specs: '8GB GDDR6, Ray Tracing' },
+                    ram: { name: 'Corsair Vengeance 16GB DDR4', price: 50, ref: 'B0143UM4TC', specs: '16GB DDR4 3200MHz (2x8GB)' },
+                    storage: { name: 'Kingston NV2 500GB NVMe', price: 35, ref: 'B0BBWH1R6D', specs: '500GB NVMe, 3500MB/s' },
+                    motherboard: { name: 'MSI B550M PRO-VDH', price: 85, ref: 'B089CZSQB4', specs: 'Micro-ATX, PCIe 4.0, WiFi' },
+                    psu: { name: 'Corsair CV550', price: 50, ref: 'B07MV8R97Y', specs: '550W, 80+ Bronze' },
+                    case: { name: 'NZXT H510', price: 75, ref: 'B07TC76171', specs: 'ATX, panneau verre trempé' },
+                    keyboard: { name: 'Logitech K270 Wireless', price: 25, ref: 'B003VWXZQO', specs: 'Clavier sans fil, AZERTY' },
+                    mouse: { name: 'Logitech G203', price: 30, ref: 'B07YCQK9RB', specs: '8000 DPI, RGB, Gaming' },
+                    mousepad: { name: 'SteelSeries QcK Medium', price: 15, ref: 'B000UVRU6G', specs: '32x27cm, Gaming, micro-texture' },
+                    monitor: { name: 'AOC 24G2U 24" 144Hz', price: 180, ref: 'B0845NXCXF', specs: '24" IPS 1080p 144Hz 1ms' }
+                },
+                budget1000: {
+                    cpu: { name: 'AMD Ryzen 7 5700X', price: 200, ref: 'B09VCJ171S', specs: '8 cœurs, 16 threads, 3.4-4.6GHz' },
+                    gpu: { name: 'NVIDIA RTX 4060 Ti', price: 450, ref: 'B0C7JKG3HQ', specs: '8GB GDDR6, DLSS 3, Ray Tracing' },
+                    ram: { name: 'G.Skill Trident Z 32GB DDR4', price: 90, ref: 'B015FY3BJ2', specs: '32GB DDR4 3600MHz RGB (2x16GB)' },
+                    storage: { name: 'Samsung 980 PRO 1TB', price: 100, ref: 'B08GLX7TNT', specs: '1TB NVMe, 7000MB/s' },
+                    motherboard: { name: 'MSI B550 GAMING PLUS', price: 120, ref: 'B089D34Q6B', specs: 'ATX, PCIe 4.0, WiFi 6' },
+                    psu: { name: 'Corsair RM750x', price: 110, ref: 'B07RFZPJQ6', specs: '750W, 80+ Gold, modulaire' },
+                    case: { name: 'Corsair 4000D Airflow', price: 95, ref: 'B08C7BGV3D', specs: 'ATX, verre trempé, 3 ventilateurs' },
+                    keyboard: { name: 'Corsair K55 RGB Pro', price: 60, ref: 'B08W2CSXLM', specs: 'Gaming membranaire RGB' },
+                    mouse: { name: 'Logitech G502 Hero', price: 50, ref: 'B07GS6ZB7T', specs: '25600 DPI, 11 boutons, RGB' },
+                    mousepad: { name: 'Corsair MM300 Extended', price: 30, ref: 'B01798VS4C', specs: '93x30cm, micro-texture' },
+                    monitor: { name: 'MSI Optix G27C4 27" 165Hz', price: 220, ref: 'B089WC3K4W', specs: '27" VA 1080p 165Hz 1ms Curved' }
+                },
+                budget1500: {
+                    cpu: { name: 'AMD Ryzen 7 7700X', price: 320, ref: 'B0BBHD5D8Y', specs: '8 cœurs, 16 threads, 4.5-5.4GHz' },
+                    gpu: { name: 'NVIDIA RTX 4070 SUPER', price: 650, ref: 'B0CQZCX2YF', specs: '12GB GDDR6X, DLSS 3, Ray Tracing' },
+                    ram: { name: 'Corsair Vengeance 32GB DDR5', price: 130, ref: 'B09NWQBQ4T', specs: '32GB DDR5 5600MHz (2x16GB)' },
+                    storage: { name: 'Samsung 990 PRO 2TB', price: 180, ref: 'B0BHJJ9Y77', specs: '2TB NVMe PCIe 4.0, 7450MB/s' },
+                    motherboard: { name: 'ASUS ROG STRIX B650-A', price: 220, ref: 'B0BHN7GGBQ', specs: 'ATX, PCIe 5.0, WiFi 6E, RGB' },
+                    psu: { name: 'Corsair RM850x', price: 140, ref: 'B08R5JK9XJ', specs: '850W, 80+ Gold, modulaire' },
+                    case: { name: 'Lian Li O11 Dynamic', price: 150, ref: 'B07F96GPJM', specs: 'ATX, verre trempé, RGB' },
+                    keyboard: { name: 'Corsair K70 RGB MK.2', price: 130, ref: 'B07D5S5QKF', specs: 'Mécanique Cherry MX Red RGB' },
+                    mouse: { name: 'Razer DeathAdder V3 Pro', price: 120, ref: 'B0B6ZC3Y56', specs: '30000 DPI, sans fil, 90h' },
+                    mousepad: { name: 'Razer Goliathus Extended Chroma', price: 60, ref: 'B07DG64YN6', specs: '92x29cm, RGB, micro-texture' },
+                    monitor: { name: 'ASUS TUF VG27AQ 27" 165Hz', price: 320, ref: 'B07VJJXDBX', specs: '27" IPS 1440p 165Hz 1ms G-Sync' }
+                },
+                budget2500: {
+                    cpu: { name: 'AMD Ryzen 9 7950X', price: 550, ref: 'B0BBHHT7VY', specs: '16 cœurs, 32 threads, 4.5-5.7GHz' },
+                    gpu: { name: 'NVIDIA RTX 4080 SUPER', price: 1100, ref: 'B0CT29DF2Y', specs: '16GB GDDR6X, DLSS 3, Ray Tracing' },
+                    ram: { name: 'G.Skill Trident Z5 64GB DDR5', price: 250, ref: 'B09V3F5PXN', specs: '64GB DDR5 6000MHz RGB (2x32GB)' },
+                    storage: { name: 'Samsung 990 PRO 4TB', price: 350, ref: 'B0BHJZW1TF', specs: '4TB NVMe PCIe 4.0, 7450MB/s' },
+                    motherboard: { name: 'ASUS ROG STRIX X670E-E', price: 420, ref: 'B0BDTN8SNJ', specs: 'E-ATX, PCIe 5.0, WiFi 6E, RGB' },
+                    psu: { name: 'Corsair HX1000i', price: 250, ref: 'B07D6YGK2J', specs: '1000W, 80+ Platinum, modulaire' },
+                    case: { name: 'Lian Li O11 Dynamic EVO', price: 190, ref: 'B09TNN8MFS', specs: 'E-ATX, verre trempé, RGB, 10 ventilateurs' },
+                    keyboard: { name: 'Logitech G915 TKL', price: 200, ref: 'B085RMD5TP', specs: 'Mécanique sans fil, RGB, Low-profile' },
+                    mouse: { name: 'Logitech G Pro X Superlight', price: 140, ref: 'B08MVBYWGQ', specs: '25600 DPI, 63g, sans fil Pro' },
+                    mousepad: { name: 'Logitech G840 XL', price: 50, ref: 'B01GJEPHZC', specs: '90x40cm, Gaming, base caoutchouc' },
+                    monitor: { name: 'Samsung Odyssey G7 32" 240Hz', price: 650, ref: 'B088HKV9FT', specs: '32" VA 1440p 240Hz 1ms Curved G-Sync' }
+                },
+                budget4000: {
+                    cpu: { name: 'AMD Ryzen 9 7950X3D', price: 680, ref: 'B0BTRH9MNS', specs: '16 cœurs, 32 threads, 3D V-Cache' },
+                    gpu: { name: 'NVIDIA RTX 4090', price: 1900, ref: 'B0BGP8Y4KT', specs: '24GB GDDR6X, DLSS 3, Ray Tracing' },
+                    ram: { name: 'G.Skill Trident Z5 RGB 64GB', price: 320, ref: 'B0BPX6HWS7', specs: '64GB DDR5 6400MHz RGB (2x32GB)' },
+                    storage: { name: 'Samsung 990 PRO 4TB + 2TB', price: 550, ref: 'B0BHJZW1TF', specs: '6TB total, NVMe PCIe 4.0' },
+                    motherboard: { name: 'ASUS ROG CROSSHAIR X670E HERO', price: 650, ref: 'B0BDTM2XJN', specs: 'E-ATX, PCIe 5.0, WiFi 6E' },
+                    psu: { name: 'Corsair AX1600i', price: 550, ref: 'B078Y5N7BL', specs: '1600W, 80+ Titanium, modulaire' },
+                    case: { name: 'Lian Li O11 XL ROG', price: 350, ref: 'B08HHJQY1W', specs: 'XL, verre trempé, RGB, watercooling' },
+                    keyboard: { name: 'Corsair K100 RGB Optical', price: 250, ref: 'B08HR6FD2M', specs: 'Mécanique optique, RGB, molette' },
+                    mouse: { name: 'Razer Viper V3 Pro', price: 180, ref: 'B0CQWXXLBS', specs: '35000 DPI, 54g, sans fil, 95h' },
+                    mousepad: { name: 'Razer Firefly V2 Pro', price: 150, ref: 'B08PCVWXWL', specs: 'RGB sans fil, Chroma, micro-texture' },
+                    monitor: { name: 'ASUS ROG Swift PG32UQX 32" 4K', price: 2800, ref: 'B093PTMJBZ', specs: '32" IPS 4K 144Hz HDR1400 Mini-LED' }
+                }
+            },
+            office: {
+                budget300: {
+                    cpu: { name: 'Intel Core i3-12100', price: 110, ref: 'B09NMPD8V2', specs: '4 cœurs, 8 threads, iGPU UHD 730' },
+                    gpu: { name: 'Intégré Intel UHD 730', price: 0, ref: '', specs: 'Graphiques intégrés' },
+                    ram: { name: 'Crucial 8GB DDR4', price: 28, ref: 'B08C4X9VR5', specs: '8GB DDR4 3200MHz' },
+                    storage: { name: 'Crucial BX500 240GB', price: 22, ref: 'B07YD579WM', specs: '240GB SATA SSD' },
+                    motherboard: { name: 'MSI B660M-A DDR4', price: 80, ref: 'B09PXD5X4G', specs: 'Micro-ATX, LGA1700' },
+                    psu: { name: 'Be Quiet! 400W', price: 45, ref: 'B077J9NF5M', specs: '400W, 80+ Bronze, silencieux' },
+                    case: { name: 'Fractal Design Core 1100', price: 38, ref: 'B00K6PCMOA', specs: 'Micro-ATX, compact' },
+                    keyboard: { name: 'Logitech K120', price: 15, ref: 'B003NREDC8', specs: 'Clavier filaire USB, AZERTY' },
+                    mouse: { name: 'Logitech B100', price: 8, ref: 'B003YJFYGG', specs: 'Souris optique 800 DPI' },
+                    mousepad: { name: 'Amazon Basics Tapis', price: 5, ref: 'B06X19FLTC', specs: 'Tapis 21x26cm, base antidérapante' },
+                    monitor: { name: 'AOC 22B2H 22" Full HD', price: 85, ref: 'B084DPPK62', specs: '22" IPS 1920x1080 75Hz' }
+                },
+                budget500: {
+                    cpu: { name: 'Intel Core i5-12400', price: 170, ref: 'B09MDFZ4BM', specs: '6 cœurs, 12 threads, iGPU UHD 730' },
+                    gpu: { name: 'Intégré Intel UHD 730', price: 0, ref: '', specs: 'Graphiques intégrés HD' },
+                    ram: { name: 'Crucial 16GB DDR4', price: 45, ref: 'B08C4Z69LN', specs: '16GB DDR4 3200MHz (2x8GB)' },
+                    storage: { name: 'Samsung 870 EVO 500GB', price: 55, ref: 'B08PC5DKZQ', specs: '500GB SATA SSD, 560MB/s' },
+                    motherboard: { name: 'MSI B660M PRO-A', price: 110, ref: 'B09PY1J8K6', specs: 'Micro-ATX, WiFi 6' },
+                    psu: { name: 'Corsair CV450', price: 45, ref: 'B07MV8R97Y', specs: '450W, 80+ Bronze' },
+                    case: { name: 'Fractal Design Define Mini', price: 80, ref: 'B00K6PCCQA', specs: 'Micro-ATX, silencieux' },
+                    keyboard: { name: 'Microsoft Ergonomic Keyboard', price: 45, ref: 'B00CYX26BC', specs: 'Ergonomique, AZERTY, filaire' },
+                    mouse: { name: 'Logitech MX Master 3S', price: 90, ref: 'B09HM94VDS', specs: 'Ergonomique, 8000 DPI, sans fil' },
+                    mousepad: { name: 'Logitech Desk Mat', price: 20, ref: 'B084YP4BSM', specs: '70x30cm, bureau, antidérapant' },
+                    monitor: { name: 'Dell P2422H 24" Full HD', price: 150, ref: 'B08XYZX7QZ', specs: '24" IPS 1080p 60Hz, pivot' }
+                },
+                budget1000: {
+                    cpu: { name: 'Intel Core i7-13700', price: 380, ref: 'B0BG6M8X49', specs: '16 cœurs, 24 threads, iGPU UHD 770' },
+                    gpu: { name: 'Intel UHD 770 + NVIDIA T400', price: 150, ref: 'B09BZD3T3F', specs: '4GB, multi-écrans professionnels' },
+                    ram: { name: 'Crucial Pro 32GB DDR4', price: 80, ref: 'B09QRQBZ4W', specs: '32GB DDR4 3200MHz (2x16GB)' },
+                    storage: { name: 'Samsung 980 PRO 1TB', price: 100, ref: 'B08GLX7TNT', specs: '1TB NVMe, 7000MB/s' },
+                    motherboard: { name: 'ASUS Prime B760-PLUS', price: 160, ref: 'B0BP3NPC9C', specs: 'ATX, WiFi 6, Thunderbolt 4' },
+                    psu: { name: 'Be Quiet! Straight Power 11 550W', price: 95, ref: 'B077J9NF5M', specs: '550W, 80+ Gold, silencieux' },
+                    case: { name: 'Fractal Define 7', price: 150, ref: 'B082TQPCHD', specs: 'ATX, insonorisé, multiples HDD' },
+                    keyboard: { name: 'Logitech MX Keys', price: 110, ref: 'B07W3VHQNW', specs: 'Sans fil, rétroéclairé, AZERTY' },
+                    mouse: { name: 'Logitech MX Master 3S', price: 90, ref: 'B09HM94VDS', specs: 'Ergonomique, 8000 DPI, sans fil' },
+                    mousepad: { name: 'Logitech Desk Mat XXL', price: 30, ref: 'B084YP4BSM', specs: '90x40cm, bureau, antidérapant' },
+                    monitor: { name: 'BenQ PD2700U 27" 4K', price: 420, ref: 'B01K1IO3QW', specs: '27" IPS 4K 60Hz, sRGB, pivot' }
+                },
+                budget1500: {
+                    cpu: { name: 'Intel Core i9-13900', price: 550, ref: 'B0BG6JD2Y4', specs: '24 cœurs, 32 threads, iGPU UHD 770' },
+                    gpu: { name: 'NVIDIA RTX A2000', price: 450, ref: 'B09BJLZ7SZ', specs: '12GB, optimisé CAO/3D' },
+                    ram: { name: 'Crucial Pro 64GB DDR5', price: 220, ref: 'B0BRSQQ28N', specs: '64GB DDR5 5600MHz (2x32GB)' },
+                    storage: { name: 'Samsung 990 PRO 2TB', price: 180, ref: 'B0BHJJ9Y77', specs: '2TB NVMe, 7450MB/s' },
+                    motherboard: { name: 'ASUS ProArt B760-CREATOR', price: 280, ref: 'B0BPNK8T2Q', specs: 'ATX, WiFi 6E, Thunderbolt 4' },
+                    psu: { name: 'Corsair RM750x', price: 110, ref: 'B07RFZPJQ6', specs: '750W, 80+ Gold, silencieux' },
+                    case: { name: 'Fractal Define 7 XL', price: 200, ref: 'B082TQPCHD', specs: 'XL, insonorisé, 18 HDD' }
+                },
+                budget2500: {
+                    cpu: { name: 'Intel Core i9-14900K', price: 600, ref: 'B0CHBGM6YL', specs: '24 cœurs, 32 threads, 6.0GHz' },
+                    gpu: { name: 'NVIDIA RTX A4000', price: 950, ref: 'B09BKW6MJ3', specs: '16GB, optimisé workstation' },
+                    ram: { name: 'Crucial Pro 128GB DDR5', price: 450, ref: 'B0BRSQQ28N', specs: '128GB DDR5 5600MHz (4x32GB)' },
+                    storage: { name: 'Samsung 990 PRO 4TB + 2TB', price: 550, ref: 'B0BHJZW1TF', specs: '6TB NVMe total' },
+                    motherboard: { name: 'ASUS ProArt Z790-CREATOR', price: 550, ref: 'B0BLKX8VXV', specs: 'ATX, PCIe 5.0, 10GbE, TB4' },
+                    psu: { name: 'Be Quiet! Dark Power Pro 12 850W', price: 200, ref: 'B087ZT48Q6', specs: '850W, 80+ Titanium, ultra-silencieux' },
+                    case: { name: 'Fractal Define 7 XL', price: 200, ref: 'B082TQPCHD', specs: 'XL, insonorisé, 18 HDD' }
+                },
+                budget4000: {
+                    cpu: { name: 'Intel Xeon W-2495X', price: 1200, ref: 'B0BQ7R3F2W', specs: '24 cœurs, 48 threads, workstation' },
+                    gpu: { name: 'NVIDIA RTX 6000 Ada', price: 1600, ref: 'B0BJ1GFZFG', specs: '48GB, pro rendering/AI' },
+                    ram: { name: 'Kingston Server 256GB DDR5 ECC', price: 1000, ref: 'B0BMMJL9JZ', specs: '256GB DDR5 ECC (8x32GB)' },
+                    storage: { name: 'Samsung 990 PRO 8TB + 4TB', price: 900, ref: 'B0BHJZW1TF', specs: '12TB NVMe total, RAID' },
+                    motherboard: { name: 'ASUS Pro WS W790E-SAGE', price: 850, ref: 'B0BNTG8G3N', specs: 'ATX, 7x PCIe 5.0, 10GbE' },
+                    psu: { name: 'Corsair AX1600i', price: 550, ref: 'B078Y5N7BL', specs: '1600W, 80+ Titanium' },
+                    case: { name: 'Fractal Define 7 XL', price: 200, ref: 'B082TQPCHD', specs: 'XL, insonorisé, 18 HDD' }
+                }
+            }
+        };
+
+        // Gestion des modes
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+            });
+        });
+
+        // Synchronisation budget input et slider
+        const budgetInput = document.getElementById('budgetInput');
+        const budgetSlider = document.getElementById('budgetSlider');
+
+        budgetInput.addEventListener('input', function() {
+            currentBudget = parseInt(this.value);
+            budgetSlider.value = currentBudget;
+        });
+
+        budgetSlider.addEventListener('input', function() {
+            currentBudget = parseInt(this.value);
+            budgetInput.value = currentBudget;
+        });
+
+        // Presets de budget
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const budget = parseInt(this.dataset.budget);
+                budgetInput.value = budget;
+                budgetSlider.value = budget;
+                currentBudget = budget;
+            });
+        });
+
+        // Fonction pour trouver le meilleur setup
+        function findBestSetup(budget, mode) {
+            const modeComponents = components[mode];
+            
+            // Trouver la tranche de budget appropriée
+            let selectedBudget;
+            if (budget < 400) {
+                selectedBudget = modeComponents.budget300;
+            } else if (budget < 750) {
+                selectedBudget = modeComponents.budget500;
+            } else if (budget < 1250) {
+                selectedBudget = modeComponents.budget1000;
+            } else if (budget < 2000) {
+                selectedBudget = modeComponents.budget1500;
+            } else if (budget < 3000) {
+                selectedBudget = modeComponents.budget2500;
+            } else {
+                selectedBudget = modeComponents.budget4000;
+            }
+            
+            return selectedBudget;
+        }
+
+        // Génération du setup
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            // Afficher le loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('results').classList.remove('show');
+
+            // Simuler un temps de chargement
+            setTimeout(() => {
+                const setup = findBestSetup(currentBudget, currentMode);
+                displaySetup(setup);
+                
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('results').classList.add('show');
+                
+                // Scroll vers les résultats
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        });
+
+        // Affichage du setup
+        function displaySetup(setup) {
+            const grid = document.getElementById('componentsGrid');
+            grid.innerHTML = '';
+            
+            let totalPrice = 0;
+
+            const componentTypes = {
+                cpu: { icon: '🔥', name: 'Processeur (CPU)' },
+                gpu: { icon: '🎮', name: 'Carte Graphique (GPU)' },
+                ram: { icon: '⚡', name: 'Mémoire RAM' },
+                storage: { icon: '💾', name: 'Stockage (SSD)' },
+                motherboard: { icon: '🔌', name: 'Carte Mère' },
+                psu: { icon: '⚙️', name: 'Alimentation (PSU)' },
+                case: { icon: '📦', name: 'Boîtier' },
+                keyboard: { icon: '⌨️', name: 'Clavier' },
+                mouse: { icon: '🖱️', name: 'Souris' },
+                mousepad: { icon: '🎯', name: 'Tapis de Souris' },
+                monitor: { icon: '🖥️', name: 'Écran' }
+            };
+
+            for (const [key, component] of Object.entries(setup)) {
+                totalPrice += component.price;
+                
+                const card = document.createElement('div');
+                card.className = 'component-card';
+                card.innerHTML = `
+                    <div class="component-icon">${componentTypes[key].icon}</div>
+                    <h3>${componentTypes[key].name}</h3>
+                    <div class="product-name">${component.name}</div>
+                    <div class="specs">${component.specs}</div>
+                    <div class="price">${component.price}€</div>
+                    ${component.ref ? `
+                        <a href="https://www.amazon.fr/s?k=${encodeURIComponent(component.name)}&tag=setupbuilder-21" target="_blank" rel="noopener noreferrer" class="amazon-link">
+                            🛒 Voir sur Amazon
+                        </a>
+                        <div class="amazon-ref">Réf: ${component.ref}</div>
+                    ` : '<div style="color: #999; font-style: italic;">Inclus avec le CPU</div>'}
+                `;
+                grid.appendChild(card);
+            }
+
+            document.getElementById('totalPrice').textContent = `Total : ${totalPrice}€`;
+        }
+
+        // Export de la configuration
+        function exportSetup() {
+            const setup = findBestSetup(currentBudget, currentMode);
+            let text = `🖥️ SETUP ${currentMode.toUpperCase()} - Budget: ${currentBudget}€\n`;
+            text += `${'='.repeat(50)}\n\n`;
+
+            const componentTypes = {
+                cpu: 'Processeur (CPU)',
+                gpu: 'Carte Graphique (GPU)',
+                ram: 'Mémoire RAM',
+                storage: 'Stockage (SSD)',
+                motherboard: 'Carte Mère',
+                psu: 'Alimentation (PSU)',
+                case: 'Boîtier'
+            };
+
+            let totalPrice = 0;
+            for (const [key, component] of Object.entries(setup)) {
+                totalPrice += component.price;
+                text += `${componentTypes[key]}:\n`;
+                text += `  - ${component.name}\n`;
+                text += `  - ${component.specs}\n`;
+                text += `  - Prix: ${component.price}€\n`;
+                if (component.ref) {
+                    text += `  - Amazon: https://www.amazon.fr/s?k=${encodeURIComponent(component.name)}\n`;
+                    text += `  - Réf Amazon: ${component.ref}\n`;
+                }
+                text += `\n`;
+            }
+
+            text += `${'='.repeat(50)}\n`;
+            text += `PRIX TOTAL: ${totalPrice}€\n`;
+
+            // Copier dans le presse-papiers
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Configuration copiée dans le presse-papiers !');
+            });
+        }
+
+        // Impression
+        function printSetup() {
+            window.print();
+        }
+
+        // Style d'impression
+        const style = document.createElement('style');
+        style.textContent = `
+            @media print {
+                body * {
+                    visibility: hidden;
+                }
+                #results, #results * {
+                    visibility: visible;
+                }
+                #results {
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    width: 100%;
+                }
+                .amazon-link, .export-btn {
+                    display: none;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

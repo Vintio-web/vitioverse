@@ -1,0 +1,361 @@
+<!doctype html>
+<!--
+  Gamer Dashboard - centralise tes sites
+  - Place ce fichier (gamer-dashboard.html) à la racine de ton site Netlify
+  - Assure-toi que setup2.html (ton second site envoyé) est aussi à la racine
+  - Le dashboard chargera :
+      * https://vintioweb.netlify.app/  (site distant)
+      * ./setup2.html                        (fichier local présent sur Netlify)
+
+  Déploiement Netlify rapide :
+  1) Crée un repo Git avec ces fichiers ou glisse-dépose le dossier sur https://app.netlify.com/drop
+  2) Si tu utilises un repo, connecte-le et déploie
+
+  Besoin d'ajustements (icônes, couleurs, plus de sites) ? Dis-le et j'adapte.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gamer Dashboard — Central</title>
+  <style>
+    :root{
+      --bg1:#0b0f17; /* dark */
+      --accent1:#6bffea;
+      --accent2:#6b8cff;
+      --panel:#0f1720;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.06);
+      --text:#e6eef8;
+      --muted:#9aa7bf;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg1);color:var(--text);font-family:Segoe UI, system-ui, -apple-system, 'Segoe UI Variable', Roboto, 'Helvetica Neue', Arial}
+
+    /* animated RGB gradient background */
+    .bg-rgb{
+      position:fixed;inset:0;z-index:-2;filter:blur(40px) saturate(120%);
+      background: linear-gradient(120deg, #ff3cac, #784ba0, #2b86c5, #00d2ff);
+      background-size: 800% 800%;
+      animation: gradientShift 18s ease infinite;
+      opacity:0.18;
+    }
+    @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+    /* subtle particles using CSS radial-gradient trick */
+    .bg-particles{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);background-size:40px 40px;opacity:0.6}
+
+    /* Layout */
+    .app{display:flex;height:100vh;gap:18px;padding:18px}
+
+    /* Sidebar */
+    .sidebar{width:84px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,0.6);backdrop-filter: blur(6px);transition:width .28s ease}
+    .sidebar.expand{width:260px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;font-weight:700;color:#04111a;box-shadow:0 4px 18px rgba(107,140,255,0.18);cursor:default}
+    .brand{display:flex;flex-direction:column;margin-left:12px}
+    .brand h1{font-size:16px;margin:0}
+    .brand p{margin:0;font-size:12px;color:var(--muted)}
+
+    .menu{margin-top:8px;display:flex;flex-direction:column;gap:8px;width:100%;align-items:center}
+    .menu.expand{align-items:flex-start;padding-left:12px}
+
+    .menu button{all:unset;cursor:pointer;width:60px;height:60px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--glass);transition:transform .15s ease, background .15s ease;position:relative}
+    .menu button:hover{transform:translateY(-6px);background:var(--glass-2)}
+    .menu button.active{box-shadow:0 6px 18px rgba(107,140,255,0.15);transform:translateY(-2px);border:1px solid rgba(255,255,255,0.04)}
+
+    /* Label when expanded */
+    .menu .label{display:none;margin-left:12px;font-size:14px}
+    .sidebar.expand .menu button{width:100%;height:56px;border-radius:12px;justify-content:flex-start;padding-left:12px}
+    .sidebar.expand .menu .label{display:block}
+
+    .spacer{flex:1}
+
+    /* Control group bottom */
+    .controls{display:flex;flex-direction:column;gap:8px;width:100%;align-items:center}
+    .sidebar.expand .controls{align-items:flex-start;padding-left:12px}
+
+    /* Main area */
+    .main{flex:1;display:flex;flex-direction:column;gap:12px}
+    .toolbar{display:flex;align-items:center;gap:12px}
+    .search{flex:1;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:10px;border-radius:12px;display:flex;align-items:center;gap:8px}
+    .search input{all:unset;color:var(--text);width:100%}
+
+    .window{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.6);position:relative}
+
+    iframe#viewer{width:100%;height:100%;border:0;transform-origin:center center;transition:opacity .35s ease, transform .35s ease}
+    .viewer-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0.35),transparent);backdrop-filter: blur(3px);z-index:3}
+    .viewer-loading.hidden{display:none}
+
+    .btn{all:unset;cursor:pointer;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-3px)}
+
+    /* small icons */
+    svg{display:block}
+
+    /* Theme: light variant toggled via data-theme on body */
+    body[data-theme="light"]{--bg1:#f6f8fb;--panel:#fff;--text:#081222;--muted:#5b6b7f;--glass: rgba(0,0,0,0.03);--glass-2: rgba(0,0,0,0.04)}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .app{padding:10px}
+      .sidebar{position:fixed;left:8px;top:8px;bottom:8px;z-index:50}
+      .main{margin-left:100px}
+    }
+
+    /* small helpers */
+    .small{font-size:13px;color:var(--muted)}
+
+    /* subtle transition on site change */
+    .fade-out{opacity:0;transform:scale(0.995)}
+    .fade-in{opacity:1;transform:scale(1)}
+
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="bg-rgb" aria-hidden></div>
+  <div class="bg-particles" aria-hidden></div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div style="display:flex;align-items:center;gap:8px;width:100%">
+        <div class="logo" title="GamerDash">GD</div>
+        <div class="brand" style="display:none">
+          <h1>GamerDash</h1>
+          <p class="small">Central</p>
+        </div>
+      </div>
+
+      <nav class="menu" id="menu">
+        <!-- Buttons: each has data-url; icons are simple Windows-like tiles -->
+        <button id="btn-toggle" title="Ouvrir/fermer le menu" aria-label="Toggle menu">
+          <!-- hamburger -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="5" width="18" height="2" rx="1" fill="white"/><rect x="3" y="11" width="18" height="2" rx="1" fill="white"/><rect x="3" y="17" width="18" height="2" rx="1" fill="white"/></svg>
+        </button>
+
+        <button class="active" data-url="https://vintioweb.netlify.app/" title="Vintioweb (site 1)">
+          <!-- windows-tile icon simplified -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="8.5" height="8.5" rx="1.8" fill="white" opacity="0.9"/><rect x="12.5" y="3" width="8.5" height="4.3" rx="1.2" fill="white" opacity="0.75"/><rect x="12.5" y="9.2" width="8.5" height="6.3" rx="1.2" fill="white" opacity="0.6"/></svg>
+          <span class="label">Vintioweb</span>
+        </button>
+
+        <button data-url="./setup2.html" title="Setup Builder (site 2)">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="3.2" fill="white" opacity="0.95"/><rect x="14" y="6" width="6" height="6" rx="1" fill="white" opacity="0.8"/></svg>
+          <span class="label">Setup Builder</span>
+        </button>
+
+        <button data-url="https://example.com" title="Exemple: ouvrir une autre URL">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="3" fill="white" opacity="0.9"/></svg>
+          <span class="label">Autre site</span>
+        </button>
+      </nav>
+
+      <div class="spacer"></div>
+
+      <div class="controls">
+        <div style="display:flex;gap:8px;width:100%;align-items:center;justify-content:center">
+          <button id="btn-back" class="btn" title="Retour" aria-label="Retour">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15 18l-6-6 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="label">Retour</span>
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px;width:100%;align-items:center;justify-content:center">
+          <button id="btn-theme" class="btn" title="Basculer thème" aria-label="Thème">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" fill="white"/></svg>
+            <span class="label">Thème</span>
+          </button>
+
+          <button id="btn-newtab" class="btn" title="Ouvrir la page courante dans un nouvel onglet" aria-label="Ouvrir">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 3h7v7" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14L21 3" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="label">Ouvrir</span>
+          </button>
+        </div>
+
+        <div style="display:flex;gap:8px;width:100%;align-items:center;justify-content:center">
+          <button id="btn-refresh" class="btn" title="Recharger iframe" aria-label="Recharger">
+            ⟳
+            <span class="label">Recharger</span>
+          </button>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="search" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.9"><path d="M21 21l-4.35-4.35" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input id="address" placeholder="Entrez une URL ou sélectionnez un site..." />
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="small">Thème</div>
+        </div>
+      </div>
+
+      <div class="window">
+        <div class="viewer-loading hidden" id="viewerLoading">
+          <div style="text-align:center;color:var(--text)">
+            <div style="font-size:14px;margin-bottom:8px">Chargement...</div>
+            <div style="width:52px;height:52px;border-radius:50%;border:4px solid rgba(255,255,255,0.08);border-top-color:var(--accent2);animation:spin 1s linear infinite"></div>
+          </div>
+        </div>
+
+        <iframe id="viewer" src="" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // --- Elements
+    const sidebar = document.getElementById('sidebar');
+    const menu = document.getElementById('menu');
+    const buttons = Array.from(menu.querySelectorAll('button'));
+    const viewer = document.getElementById('viewer');
+    const viewerLoading = document.getElementById('viewerLoading');
+    const btnToggle = document.getElementById('btn-toggle');
+    const btnBack = document.getElementById('btn-back');
+    const btnTheme = document.getElementById('btn-theme');
+    const btnNewTab = document.getElementById('btn-newtab');
+    const btnRefresh = document.getElementById('btn-refresh');
+    const address = document.getElementById('address');
+
+    // history stack for Retour
+    const historyStack = [];
+
+    // default: open first button's url
+    function init(){
+      const first = buttons.find(b=>b.dataset.url);
+      if(first) loadSite(first.dataset.url, true);
+    }
+
+    // toggle sidebar
+    btnToggle.addEventListener('click', ()=>{
+      sidebar.classList.toggle('expand');
+      menu.classList.toggle('expand');
+      // show brand when expanded
+      const brand = sidebar.querySelector('.brand');
+      if(sidebar.classList.contains('expand')) brand.style.display = 'flex'; else brand.style.display = 'none';
+    });
+
+    // load site into iframe with animation and loading indicator
+    function loadSite(url, replaceHistory=false){
+      if(!url) return;
+      try{ new URL(url); }catch(e){
+        // if not absolute, allow relative paths
+      }
+
+      // push to history
+      if(!replaceHistory){
+        if(viewer.src) historyStack.push(viewer.src);
+      }
+
+      // visual feedback: fade out
+      viewer.classList.add('fade-out');
+      viewer.style.opacity = 0.0;
+      viewerLoading.classList.remove('hidden');
+
+      // small delay for smoothness
+      setTimeout(()=>{
+        viewer.src = url;
+        address.value = url;
+      }, 160);
+    }
+
+    // when iframe loaded
+    viewer.addEventListener('load', ()=>{
+      // hide loading
+      viewerLoading.classList.add('hidden');
+      // animate in
+      viewer.classList.remove('fade-out');
+      viewer.classList.add('fade-in');
+      viewer.style.opacity = 1;
+      setTimeout(()=>viewer.classList.remove('fade-in'), 400);
+    });
+
+    // menu click handling
+    buttons.forEach(btn=>{
+      const url = btn.dataset.url;
+      if(url){
+        btn.addEventListener('click', ()=>{
+          // set active
+          buttons.forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          loadSite(url);
+        });
+      }
+    });
+
+    // back button
+    btnBack.addEventListener('click', ()=>{
+      if(historyStack.length===0) return;
+      const prev = historyStack.pop();
+      if(prev) loadSite(prev, true);
+    });
+
+    // theme toggle
+    btnTheme.addEventListener('click', ()=>{
+      const body = document.body;
+      const current = body.dataset.theme || 'dark';
+      body.dataset.theme = current === 'dark' ? 'light' : 'dark';
+    });
+
+    // open current in new tab
+    btnNewTab.addEventListener('click', ()=>{
+      const url = viewer.src || address.value;
+      if(!url) return;
+      // if relative path, convert to absolute based on current location
+      let final = url;
+      try{ final = new URL(url, location.href).href; }catch(e){}
+      window.open(final, '_blank');
+    });
+
+    // refresh iframe
+    btnRefresh.addEventListener('click', ()=>{
+      if(!viewer.src) return;
+      viewerLoading.classList.remove('hidden');
+      // reload by resetting src
+      const src = viewer.src;
+      viewer.src = '';
+      setTimeout(()=> viewer.src = src, 80);
+    });
+
+    // address bar: press enter to load url (allow relative)
+    address.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        let val = address.value.trim();
+        if(!val) return;
+        // if doesn't look like protocol, allow relative or add https://
+        if(!/^https?:\/\//i.test(val) && !val.startsWith('./') && !val.startsWith('/')){
+          val = 'https://' + val;
+        }
+        loadSite(val);
+      }
+    });
+
+    // support clicking links from outside via postMessage (optional)
+    window.addEventListener('message', (ev)=>{
+      try{
+        const data = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data;
+        if(data && data.open){ loadSite(data.open); }
+      }catch(e){}
+    });
+
+    // keyboard shortcuts
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape') sidebar.classList.remove('expand');
+      if(e.ctrlKey && e.key.toLowerCase() === 'b'){ // ctrl+b toggle
+        sidebar.classList.toggle('expand');
+      }
+      if(e.ctrlKey && e.key.toLowerCase() === 'r'){
+        e.preventDefault(); btnRefresh.click();
+      }
+    });
+
+    // initialize
+    init();
+
+  </script>
+</body>
+</html>
